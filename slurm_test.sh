@@ -4,9 +4,9 @@
 #SBATCH --gpus-per-node=h100:1
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=64G
-#SBATCH --time=00:45:00
+#SBATCH --time=01:00:00
 #SBATCH --output=/home/gkianfar/scratch/Amin/Robotic/outputs/%x-%j.out
-#SBATCH --output=/home/gkianfar/scratch/Amin/Robotic/outputs/%x-%j.err
+#SBATCH --error=/home/gkianfar/scratch/Amin/Robotic/outputs/%x-%j.err
 
 # ---------- paths ----------
 ROOT=/home/gkianfar/scratch/Amin/Robotic
@@ -47,9 +47,14 @@ print("numpy", numpy.__version__)
 EOF
 
 echo "=== SCRIPT HELP"
-timeout 600 python scripts/arc_env_rl.py --help
+timeout 300 python scripts/arc_env_rl.py --help > /dev/null
 echo "HELP EXIT CODE: $?"
 
-echo "=== TEST: 1 env, short training"
-timeout 1200 python scripts/arc_env_rl.py --num_envs 1 --train --headless --stop_after_episodes 3
-echo "TEST EXIT CODE: $?"
+# NOTE: a mode flag (--train / --test) is required. With no mode flag the
+# script starts keyboard teleoperation and never exits on a compute node.
+echo "=== TEST: 1 env, short training (3 episodes)"
+timeout 1800 python scripts/arc_env_rl.py --num_envs 1 --train --headless --stop_after_episodes 3
+echo "TEST EXIT CODE: $?"   # 0 = ok, 124 = hit the timeout
+
+echo "=== DONE"
+date
