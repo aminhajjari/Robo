@@ -5,8 +5,8 @@
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=64G
 #SBATCH --time=01:00:00
-#SBATCH --output=/home/gkianfar/scratch/Amin/Robotic/outputs/%x-%j.out
-#SBATCH --error=/home/gkianfar/scratch/Amin/Robotic/outputs/%x-%j.err
+#SBATCH --output=/home/gkianfar/scratch/Amin/Robotic/outputs/logs/%x-%j.out
+#SBATCH --error=/home/gkianfar/scratch/Amin/Robotic/outputs/logs/%x-%j.err
 
 # ---------- paths ----------
 ROOT=/home/gkianfar/scratch/Amin/Robotic
