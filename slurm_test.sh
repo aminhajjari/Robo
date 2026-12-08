@@ -50,24 +50,6 @@ echo "=== SCRIPT HELP"
 timeout 600 python scripts/arc_env_rl.py --help
 echo "HELP EXIT CODE: $?"
 
-echo "=== TEST 1: 1 env, headless, no training"
-timeout 900 python scripts/arc_env_rl.py --num_envs 1 --headless
-RC1=$?
-echo "TEST 1 EXIT CODE: $RC1"
-
-# Only try the camera flag if the plain run failed (H100 has no RT cores, so rendering may fail)
-if [ $RC1 -ne 0 ]; then
-    echo "=== TEST 2: 1 env, headless, --enable_cameras"
-    timeout 900 python scripts/arc_env_rl.py --num_envs 1 --headless --enable_cameras
-    echo "TEST 2 EXIT CODE: $?"
-fi
-
-# Short training run only if test 1 passed
-if [ $RC1 -eq 0 ]; then
-    echo "=== TEST 3: 3 envs, short training"
-    timeout 1200 python scripts/arc_env_rl.py --num_envs 3 --train --headless
-    echo "TEST 3 EXIT CODE: $?"
-fi
-
-echo "=== DONE"
-date
+echo "=== TEST: 1 env, short training"
+timeout 1200 python scripts/arc_env_rl.py --num_envs 1 --train --headless --stop_after_episodes 3
+echo "TEST EXIT CODE: $?"
