@@ -53,7 +53,7 @@ echo "HELP EXIT CODE: $?"
 # NOTE: a mode flag (--train / --test) is required. With no mode flag the
 # script starts keyboard teleoperation and never exits on a compute node.
 echo "=== TEST: 1 env, short training (3 episodes)"
-timeout 1800 python scripts/arc_env_rl.py --num_envs 1 --train --headless --stop_after_episodes 3
+timeout -k 60 1800 python scripts/arc_env_rl.py --num_envs 1 --train --headless --stop_after_episodes 3 --seed 42
 echo "TEST EXIT CODE: $?"   # 0 = ok, 124 = hit the timeout
 
 echo "=== DONE"
