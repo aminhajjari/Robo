@@ -1,22 +1,28 @@
 #!/bin/bash
 #SBATCH --job-name=arcgym_test
 #SBATCH --account=def-arashmoh_gpu
-#SBATCH --gpus-per-node=h100:1
+#SBATCH --gpus-per-node=l40s:1
 #SBATCH --cpus-per-task=8
 #SBATCH --mem=64G
 #SBATCH --time=01:00:00
-#SBATCH --output=/home/gkianfar/scratch/Amin/Robotic/outputs/logs/%x-%j.out
-#SBATCH --error=/home/gkianfar/scratch/Amin/Robotic/outputs/logs/%x-%j.err
+#SBATCH --output=/home/gkianfar/Amin/Robotic/outputs/logs/%x-%j.out
+#SBATCH --error=/home/gkianfar/Amin/Robotic/outputs/logs/%x-%j.err
 
 # ---------- paths ----------
-ROOT=/home/gkianfar/scratch/Amin/Robotic
+ROOT=/home/gkianfar/Amin/Robotic
 REPO=$ROOT/Robo
 VENV=$ROOT/venv
-mkdir -p $ROOT/outputs
+mkdir -p $ROOT/outputs/logs
 
 # ---------- environment ----------
 module load python/3.10
 source $VENV/bin/activate
+
+# the venv must be the one on this cluster, not a copy from NIBI
+if [ "$(which python)" != "$VENV/bin/python" ]; then
+  echo "ERROR: python is $(which python), expected $VENV/bin/python. Rebuild the venv on Vulcan."
+  exit 1
+fi
 
 # manylinux shim (the cluster Python disables manylinux tags)
 export PYTHONPATH=$ROOT/shim:$PYTHONPATH
@@ -26,7 +32,7 @@ export OMNI_KIT_ACCEPT_EULA=YES
 export ACCEPT_EULA=Y
 export PRIVACY_CONSENT=Y
 
-# keep Isaac Sim caches out of $HOME (small quota); safe to remove if it causes trouble
+# caches stay inside the project folder (home quota is small, check diskusage_report)
 export XDG_CACHE_HOME=$ROOT/.cache
 export XDG_DATA_HOME=$ROOT/.local_share
 mkdir -p $XDG_CACHE_HOME $XDG_DATA_HOME
